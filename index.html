@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9MW1911 原液 2000L 纯化工艺仪表盘</title>
+<style>
+/* ===== Design Tokens ===== */
+:root {
+  --bg-primary: #0f1117;
+  --bg-surface: #1a1d27;
+  --bg-elevated: #232733;
+  --bg-hover: rgba(108,140,255,0.04);
+  --border: #2d3140;
+  --border-active: #6c8cff;
+  --text-primary: #e4e6ef;
+  --text-secondary: #9498ab;
+  --text-muted: #6e7287;
+  --accent-blue: #6c8cff;
+  --accent-green: #4ecb71;
+  --accent-purple: #b07cf0;
+  --accent-yellow: #f5a623;
+  --accent-red: #f56c6c;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --font-stack: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { font-size: 14px; }
+
+body {
+  font-family: var(--font-stack);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  padding: 20px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dashboard {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ===== Typography ===== */
+.text-xs  { font-size: 10px; line-height: 1.4; }
+.text-sm  { font-size: 11px; line-height: 1.5; }
+.text-base { font-size: 12px; line-height: 1.5; }
+.text-lg  { font-size: 13px; line-height: 1.5; }
+.text-xl  { font-size: 15px; line-height: 1.4; }
+.text-2xl { font-size: 18px; line-height: 1.3; }
+.text-3xl { font-size: 22px; line-height: 1.3; }
+.text-4xl { font-size: 28px; line-height: 1.2; }
+
+/* ===== Header ===== */
+.header {
+  background: linear-gradient(135deg, #1a1d27 0%, #232733 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 16px;
+}
+.header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
+}
+.header h1 .accent { color: var(--accent-blue); }
+.header .subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+.header .meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+/* ===== Layout Grids ===== */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+
+/* ===== Cards ===== */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* KPI Card */
+.kpi-card {
+  text-align: center;
+  padding: 18px 12px;
+}
+.kpi-card .kpi-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent-blue);
+}
+.kpi-card .kpi-unit {
+  font-size: 13px;
+  color: var(--accent-blue);
+  margin-left: 2px;
+}
+.kpi-card .kpi-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* ===== Section Title ===== */
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding: 10px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-bottom: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title .badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: rgba(108,140,255,0.12);
+  color: var(--accent-blue);
+}
+
+/* ===== Process Flow ===== */
+.process-flow {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.flow-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 6px 0;
+}
+.flow-step {
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  text-align: center;
+  min-width: 78px;
+  transition: border-color 0.15s;
+}
+.flow-step .step-num {
+  font-size: 9px;
+  color: var(--accent-blue);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.flow-step .step-name {
+  font-size: 11px;
+  color: var(--text-primary);
+  margin-top: 2px;
+  font-weight: 500;
+}
+.flow-step .step-desc {
+  font-size: 9px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+.flow-arrow {
+  flex-shrink: 0;
+  color: var(--border);
+  font-size: 16px;
+  padding: 0 2px;
+}
+.flow-step.highlight {
+  border-color: var(--accent-blue);
+  background: rgba(108,140,255,0.08);
+}
+.flow-step.highlight .step-name {
+  color: #8cacff;
+}
+
+/* ===== Stage Cards ===== */
+.stage-card .stage-title {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.stage-card .stage-body {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.stage-card .stage-footer {
+  font-size: 10px;
+  margin-top: 6px;
+}
+
+/* ===== Tabs ===== */
+.tabs {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 0;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 7px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-stack);
+  transition: color 0.15s, background 0.15s;
+  user-select: none;
+}
+.tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+.tab-btn.active {
+  background: var(--bg-elevated);
+  color: var(--accent-blue);
+  border-color: var(--border);
+}
+.tab-panel {
+  display: none;
+  margin-bottom: 16px;
+}
+.tab-panel.active {
+  display: block;
+}
+
+/* ===== Tables ===== */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border: 1px solid var(--border);
+  border-top: none;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  background: var(--bg-surface);
+}
+th {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg-hover); }
+td.accent-blue { color: var(--accent-blue); }
+td.accent-green { color: var(--accent-green); }
+td.accent-yellow { color: var(--accent-yellow); }
+td.accent-purple { color: var(--accent-purple); }
+td.text-secondary { color: var(--text-secondary); }
+
+/* ===== Info Row ===== */
+.info-row {
+  display: flex;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+.info-row:last-child { border-bottom: none; }
+.info-label {
+  width: 110px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.info-value {
+  color: var(--text-primary);
+}
+
+/* ===== Footer ===== */
+.footer {
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 20px 0;
+  line-height: 1.8;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  body { padding: 12px; }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .header { padding: 16px; }
+  .header h1 { font-size: 16px; }
+  .flow-step { min-width: 64px; padding: 6px 8px; }
+  .flow-step .step-name { font-size: 10px; }
+}
+@media (max-width: 480px) {
+  .grid-4 { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tabs { flex-direction: column; }
+  .tab-btn { border-bottom: 1px solid var(--border); border-radius: var(--radius-sm); }
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+<!-- ===== Header ===== -->
+<div class="header">
+  <h1>9MW1911 原液 <span class="accent">2000L 纯化工艺</span> 多维度分析看板</h1>
+  <div class="subtitle">基于工艺规程（试行版）20260429 · 产品代码 DS00 · 项目号 9MW1911</div>
+  <div class="meta">靶点：ST2（抑制肿瘤发生素 2）| 类型：人源化单克隆抗体 | 表达系统：CHO-K1 无血清发酵 | 分子量：144.5 kDa</div>
+</div>
+
+<!-- ===== KPI Cards ===== -->
+<div class="grid-4">
+  <div class="card kpi-card">
+    <div><span class="kpi-value">2000</span><span class="kpi-unit">L</span></div>
+    <div class="kpi-label">目标产能</div>
+  </div>
+  <div class="card kpi-card">
+    <div><span class="kpi-value">10</span></div>
+    <div class="kpi-label">纯化步骤数</div>
+  </div>
+  <div class="card kpi-card">
+    <div><span class="kpi-value">50</span><span class="kpi-unit">g/L</span></div>
+    <div class="kpi-label">目标浓度</div>
+  </div>
+  <div class="card kpi-card">
+    <div><span class="kpi-value">24</span><span class="kpi-unit">个月</span></div>
+    <div class="kpi-label">存储期限</div>
+  </div>
+</div>
+
+<!-- ===== Product Info ===== -->
+<div class="card" style="margin-bottom:16px;">
+  <div class="section-title" style="border:none;padding:0 0 8px 0;background:transparent;">
+    产品关键属性
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;">
+    <div class="info-row"><span class="info-label">靶点</span><span class="info-value">ST2（抑制肿瘤发生素 2）</span></div>
+    <div class="info-row"><span class="info-label">抗体类型</span><span class="info-value">人源化单克隆抗体</span></div>
+    <div class="info-row"><span class="info-label">细胞系</span><span class="info-value">CHO-K1 悬浮培养</span></div>
+    <div class="info-row"><span class="info-label">分子量</span><span class="info-value">144.5 kDa</span></div>
+    <div class="info-row"><span class="info-label">表达系统</span><span class="info-value">无血清发酵</span></div>
+    <div class="info-row"><span class="info-label">纯化策略</span><span class="info-value">Protein A 亲和 + 三步层析 + 纳滤</span></div>
+  </div>
+</div>
+
+<!-- ===== Process Flow ===== -->
+<div class="process-flow">
+  <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;">纯化工艺流程图</div>
+  <div class="flow-row">
+    <div class="flow-step highlight">
+      <div class="step-num">Step 1</div>
+      <div class="step-name">细胞收获</div>
+      <div class="step-desc">碟片离心+深层过滤</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">Step 2</div>
+      <div class="step-name">亲和层析</div>
+      <div class="step-desc">Protein A 捕获</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">Step 3</div>
+      <div class="step-name">低 pH 灭活</div>
+      <div class="step-desc">pH 3.65-3.75, 60-120min</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">Step 4</div>
+      <div class="step-name">中和</div>
+      <div class="step-desc">pH 6.7-7.1, 2M Tris</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">Step 5</div>
+      <div class="step-name">二次深层过滤</div>
+      <div class="step-desc">MDH6HPPC 澄清</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">Step 6</div>
+      <div class="step-name">阴离子层析</div>
+      <div class="step-desc">MaXtar Q 流穿</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">Step 7</div>
+      <div class="step-name">阳离子层析</div>
+      <div class="step-desc">Capto SP 洗脱</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">Step 8</div>
+      <div class="step-name">纳滤除病毒</div>
+      <div class="step-desc">Viruclear 2.0 bar</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">Step 9</div>
+      <div class="step-name">超滤/换液</div>
+      <div class="step-desc">Sartocon 30KD</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step highlight">
+      <div class="step-num">Step 10</div>
+      <div class="step-name">原液分装</div>
+      <div class="step-desc">0.2μm → -30℃</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Purification Stages Summary ===== -->
+<div class="grid-3" style="margin-bottom:16px;">
+  <div class="card stage-card">
+    <div class="stage-title" style="color:var(--accent-green);">澄清阶段</div>
+    <div class="stage-body">
+      碟片式离心机 (GEA) → 深层过滤 (科百特 MDH6HPPC11T1P, ≥10块) → 收获液澄清
+    </div>
+    <div class="stage-footer" style="color:var(--accent-blue);">转速 ≥8000 rpm · 流量 ≥300 L/h</div>
+  </div>
+  <div class="card stage-card">
+    <div class="stage-title" style="color:var(--accent-blue);">层析纯化阶段</div>
+    <div class="stage-body">
+      Protein A 亲和 → 低 pH 病毒灭活 → 中和 → 二次深层过滤 → 阴离子流穿 → 阳离子结合洗脱
+    </div>
+    <div class="stage-footer" style="color:var(--accent-blue);">3 根层析柱 · 3 种填料</div>
+  </div>
+  <div class="card stage-card">
+    <div class="stage-title" style="color:var(--accent-purple);">精处理阶段</div>
+    <div class="stage-body">
+      纳滤除病毒 → 超滤浓缩/缓冲液置换 → 原液配制（加蔗糖 PS20）→ 0.2μm 过滤 → 分装冻存
+    </div>
+    <div class="stage-footer" style="color:var(--accent-blue);">30KD 膜 · 24 个月有效期</div>
+  </div>
+</div>
+
+<!-- ===== Process Parameter Tabs ===== -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('capture')">亲和层析</button>
+  <button class="tab-btn" onclick="showTab('virus')">低 pH 灭活</button>
+  <button class="tab-btn" onclick="showTab('ani')">阴离子层析</button>
+  <button class="tab-btn" onclick="showTab('cati')">阳离子层析</button>
+  <button class="tab-btn" onclick="showTab('nf')">纳滤除病毒</button>
+  <button class="tab-btn" onclick="showTab('uf')">超滤/换液</button>
+</div>
+
+<div id="tab-capture" class="tab-panel active">
+  <table>
+    <thead><tr><th>参数</th><th>设定值</th><th>可接受范围</th></tr></thead>
+    <tbody>
+      <tr><td>填料</td><td>百林科 MaXtar InnovA Pro (Protein A)</td><td>-</td></tr>
+      <tr><td>柱床高度</td><td>-</td><td>10-25 cm</td></tr>
+      <tr><td>平衡缓冲液</td><td colspan="2">BP001: 40mM Tris-HAc+110mM NaCl, pH 7.2</td></tr>
+      <tr><td>上样载量</td><td>≤52.1 g/L</td><td>-</td></tr>
+      <tr><td>洗脱缓冲液</td><td colspan="2">BP027: 50mM HAc-NaAc, pH 3.9</td></tr>
+      <tr><td>保留时间</td><td>-</td><td>≥4 min</td></tr>
+      <tr><td>开收 UV 值</td><td colspan="2">≤0.5 AU（收峰起始）</td></tr>
+      <tr><td>停收 UV 值</td><td colspan="2">≤0.5 AU（收峰结束）</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="tab-virus" class="tab-panel">
+  <table>
+    <thead><tr><th>参数</th><th>设定值</th><th>可接受范围</th></tr></thead>
+    <tbody>
+      <tr><td>调酸试剂</td><td colspan="2">BP010: 1M HAc</td></tr>
+      <tr><td>目标 pH</td><td>-</td><td>3.65-3.75</td></tr>
+      <tr><td>孵育时间</td><td>-</td><td>60-120 min</td></tr>
+      <tr><td>温度</td><td colspan="2">室温</td></tr>
+      <tr><td>中和试剂</td><td colspan="2">BP012: 2M Tris</td></tr>
+      <tr><td>中和后 pH</td><td>-</td><td>6.70-7.10</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="tab-ani" class="tab-panel">
+  <table>
+    <thead><tr><th>参数</th><th>设定值</th><th>可接受范围</th></tr></thead>
+    <tbody>
+      <tr><td>填料</td><td colspan="2">百林科 MaXtar Q（阴离子交换）</td></tr>
+      <tr><td>柱床高度</td><td>-</td><td>10-25 cm</td></tr>
+      <tr><td>上样载量</td><td>≤150 g/L</td><td>-</td></tr>
+      <tr><td>保留时间</td><td>-</td><td>≥4 min</td></tr>
+      <tr><td>平衡/上样缓冲液</td><td colspan="2">BP029: 40mM Tris-HAc, pH 6.9</td></tr>
+      <tr><td>模式</td><td colspan="2">流穿 (Flow-through)</td></tr>
+      <tr><td>开收 UV 值</td><td colspan="2">≤0.5 AU（流穿峰起始）</td></tr>
+      <tr><td>停收 UV 值</td><td colspan="2">≤0.5 AU（流穿峰结束）</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="tab-cati" class="tab-panel">
+  <table>
+    <thead><tr><th>参数</th><th>设定值</th><th>可接受范围</th></tr></thead>
+    <tbody>
+      <tr><td>填料</td><td colspan="2">Cytiva Capto SP ImpRes</td></tr>
+      <tr><td>柱床高度</td><td>-</td><td>10-20 cm</td></tr>
+      <tr><td>上样载量</td><td>≤63.6 g/L</td><td>-</td></tr>
+      <tr><td>保留时间</td><td>-</td><td>≥6 min</td></tr>
+      <tr><td>上样缓冲液</td><td colspan="2">BP030: 50mM HAc-NaAc, pH 5.0</td></tr>
+      <tr><td>洗脱缓冲液</td><td colspan="2">BP031: 50mM HAc-NaAc+100mM NaCl, pH 5.0</td></tr>
+      <tr><td>模式</td><td colspan="2">结合-洗脱 (Bind &amp; Elute)</td></tr>
+      <tr><td>开收 UV 值</td><td colspan="2">≤0.5 AU（洗脱峰起始）</td></tr>
+      <tr><td>停收 UV 值</td><td colspan="2">≤0.5 AU（洗脱峰结束）</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="tab-nf" class="tab-panel">
+  <table>
+    <thead><tr><th>参数</th><th>设定值</th><th>可接受范围</th></tr></thead>
+    <tbody>
+      <tr><td>预滤膜包</td><td colspan="2">科百特 Viruclear PDT</td></tr>
+      <tr><td>纳滤膜包</td><td colspan="2">科百特 Viruclear VF Plus</td></tr>
+      <tr><td>操作压力</td><td>2.0 bar</td><td>1.8-2.2 bar</td></tr>
+      <tr><td>最大载量</td><td>≤9000 g/m²</td><td>-</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="tab-uf" class="tab-panel">
+  <table>
+    <thead><tr><th>参数</th><th>设定值</th><th>可接受范围</th></tr></thead>
+    <tbody>
+      <tr><td>膜类型</td><td colspan="2">赛多利斯 Sartocon Hydrosart 30KD</td></tr>
+      <tr><td>系统规格</td><td colspan="2">500L AUFS DN50C WV500L</td></tr>
+      <tr><td>TMP（跨膜压）</td><td>0.7 bar</td><td>≤1.4 bar</td></tr>
+      <tr><td>入口通量</td><td>300 LMH</td><td>200-400 LMH</td></tr>
+      <tr><td>浓缩目标</td><td>20-40 g/L</td><td>中间</td></tr>
+      <tr><td>换液 DV</td><td>6-10 DV</td><td>BP032 pH 5.8</td></tr>
+      <tr><td>最终浓度</td><td>≥100 g/L</td><td>终浓度</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ===== Media & Buffer Formulations ===== -->
+<div style="margin-bottom:16px;">
+  <div class="section-title"><span>培养基与缓冲液配方</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>代码</th><th>名称</th><th>主要组分</th><th>中间控制点</th><th>储存条件</th><th>有效期</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>MP009</td><td>MWM09 (50μM MSX)</td><td>MWM09 23.79g/kg + NaHCO₃ 2.20g/kg + MSX 8.90mg/kg</td><td>pH 6.90-7.20; 渗透压 275-305</td><td>室温/2-8℃</td><td>30天/3个月</td></tr>
+        <tr><td>MP004</td><td>MWM09</td><td>MWM09 23.79g/kg + NaHCO₃ 2.20g/kg</td><td>pH 6.90-7.20; 渗透压 275-305</td><td>室温/2-8℃</td><td>30天/3个月</td></tr>
+        <tr><td>MP005</td><td>MW01F22</td><td>MW01F22 151.85g/kg</td><td>pH 6.90-7.10; 渗透压 1373-1573</td><td>室温/2-8℃</td><td>30天/3个月</td></tr>
+        <tr><td>MP006</td><td>MWFS04</td><td>MWFS04 57.92g/kg</td><td>pH 11.20-11.40; 渗透压 786-986</td><td>室温/2-8℃</td><td>30天/3个月</td></tr>
+        <tr><td>MP008</td><td>30% Glucose</td><td>无水葡萄糖 300g/kg</td><td>-</td><td>室温</td><td>3个月</td></tr>
+        <tr><td>BP001</td><td>Tris-HAc+NaCl pH7.2</td><td>NaCl 6.43g/kg + 冰醋酸 2.21g/kg + Tris 4.85g/kg</td><td>pH 7.0-7.4; 电导 11.63-14.21</td><td>室温</td><td>30天</td></tr>
+        <tr><td>BP028</td><td>Tris-HAc+NaCl pH8.6</td><td>NaCl 58.44g/kg + 冰醋酸 0.80g/kg + Tris 4.85g/kg</td><td>pH 8.40-8.80; 电导 75.71-92.53</td><td>室温</td><td>30天</td></tr>
+        <tr><td>BP027</td><td>HAc-NaAc pH3.9</td><td>醋酸钠 0.94g/kg + 冰醋酸 2.59g/kg</td><td>pH 3.80-4.00; 电导 0.42-0.82</td><td>室温</td><td>30天</td></tr>
+        <tr><td>BP029</td><td>Tris-HAc pH6.9</td><td>冰醋酸 2.31g/kg + Tris 4.85g/kg</td><td>pH 6.70-7.10; 电导 1.91-2.33</td><td>室温</td><td>30天</td></tr>
+        <tr><td>BP030</td><td>HAc-NaAc pH5.0</td><td>冰醋酸 0.96g/kg + 醋酸钠 4.62g/kg</td><td>pH 4.90-5.10; 电导 2.29-2.79</td><td>室温</td><td>30天</td></tr>
+        <tr><td>BP031</td><td>HAc-NaAc+NaCl pH5.0</td><td>醋酸钠 4.97g/kg + 冰醋酸 0.81g/kg + NaCl 5.84g/kg</td><td>pH 4.90-5.10; 电导 11.25-13.75</td><td>室温</td><td>30天</td></tr>
+        <tr><td>BP032</td><td>His-HCl pH5.8</td><td>组氨酸 0.49g/kg + 盐酸组氨酸 1.43g/kg</td><td>pH 5.60-6.00; 电导 0.60-0.74</td><td>室温</td><td>30天</td></tr>
+        <tr><td>BP035</td><td>DS002-BF Buffer</td><td>组氨酸 0.49g/kg + 盐酸组氨酸 1.43g/kg + PS20 3.0g/kg + 蔗糖 500g/kg</td><td>-</td><td>室温</td><td>1天</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Quality Standards ===== -->
+<div style="margin-bottom:16px;">
+  <div class="section-title"><span>原液质量检定标准</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>检验项目</th><th>方法</th><th>标准</th></tr></thead>
+      <tbody>
+        <tr><td>等电点</td><td>cIEF</td><td>主峰 pI = 参比品 ±0.2</td></tr>
+        <tr><td>肽图</td><td>LC-MS</td><td>图谱与参比品一致</td></tr>
+        <tr><td>N-糖谱</td><td>HPLC</td><td>Man5 &lt; 5.0%</td></tr>
+        <tr><td>SEC 纯度（主峰）</td><td>分子排阻</td><td>≥98.0%</td></tr>
+        <tr><td>高分子杂质</td><td>SEC-HMW</td><td>≤2.0%</td></tr>
+        <tr><td>RCE-SDS 纯度</td><td>还原 SDS-PAGE</td><td>主峰 ≥92.0%</td></tr>
+        <tr><td>非还原纯度</td><td>非还原 SDS-PAGE</td><td>LC+HC ≥92.0%; NGHC ≤5.0%</td></tr>
+        <tr><td>弱阳离子交换</td><td>cEX</td><td>酸区≤40%; 主峰≥70%; 碱区≤20%</td></tr>
+        <tr><td>Protein A 残留</td><td>ELISA</td><td>≤10 ppm</td></tr>
+        <tr><td>外源 DNA 残留</td><td>qPCR</td><td>≤10 pg/mg</td></tr>
+        <tr><td>HCP 残留</td><td>ELISA</td><td>≤50 ppm</td></tr>
+        <tr><td>细菌内毒素</td><td>LAL</td><td>≤0.1 EU/mg</td></tr>
+        <tr><td>微生物限度</td><td>培养法</td><td>≤1 CFU/10ml</td></tr>
+        <tr><td>相对结合活性</td><td>ELISA/SPR</td><td>参比品的 70-130%</td></tr>
+        <tr><td>生物学活性</td><td>细胞实验</td><td>参比品的 50-150%</td></tr>
+        <tr><td>蛋白质含量</td><td>A280</td><td>45.0-55.0 mg/ml</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Final Formulation ===== -->
+<div style="margin-bottom:16px;">
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;">原液最终配方</div>
+    <div class="grid-2" style="margin-bottom:0;">
+      <div>
+        <div class="info-row"><span class="info-label">成分</span><span class="info-value" style="font-weight:600;">浓度</span></div>
+        <div class="info-row"><span class="info-label">目标蛋白浓度</span><span class="info-value">50.0 g/L (45-55)</span></div>
+        <div class="info-row"><span class="info-label">蔗糖（稳定剂）</span><span class="info-value">500 g/kg</span></div>
+        <div class="info-row"><span class="info-label">聚山梨酯 20</span><span class="info-value">3.0 g/kg</span></div>
+        <div class="info-row"><span class="info-label">缓冲体系</span><span class="info-value">10mM His-HCl, pH 5.8</span></div>
+      </div>
+      <div>
+        <div class="info-row"><span class="info-label">除菌过滤</span><span class="info-value">0.2 μm</span></div>
+        <div class="info-row"><span class="info-label">分装容器</span><span class="info-value">冻融袋</span></div>
+        <div class="info-row"><span class="info-label">储存条件</span><span class="info-value">≤-30℃</span></div>
+        <div class="info-row"><span class="info-label">有效期</span><span class="info-value">≥24 个月</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Yield Calculation ===== -->
+<div style="margin-bottom:16px;">
+  <div class="section-title"><span>各工序收率计算</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>工序</th><th>收率计算公式</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>亲和层析</td><td>洗脱液总蛋白量 / 过滤上清液蛋白量 × 100%</td><td>捕获步骤，Protein A 填料载量 ≤52.1 g/L</td></tr>
+        <tr><td>二次深层过滤</td><td>过滤后蛋白量 / 亲和洗脱液蛋白量 × 100%</td><td>中和后澄清过滤</td></tr>
+        <tr><td>阴离子层析</td><td>洗脱收集液总蛋白量 / 上样液蛋白量 × 100%</td><td>流穿模式，去除杂质蛋白/DNA</td></tr>
+        <tr><td>阳离子层析</td><td>洗脱收集液总蛋白量 / 上样液蛋白量 × 100%</td><td>结合-洗脱模式，进一步纯化</td></tr>
+        <tr><td>纳滤</td><td>除病毒过滤收集液蛋白量 / 上样液蛋白量 × 100%</td><td>Viruclear 20nm 除病毒</td></tr>
+        <tr><td>超滤</td><td>超滤收集液蛋白量 / 超滤上样液蛋白量 × 100%</td><td>Sartocon 30KD 浓缩+换液</td></tr>
+        <tr><td>原液分装</td><td>(过滤后体积 × 含量) / (超滤后体积 × 含量) × 100%</td><td>0.2μm 过滤后分装</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Key Loads & Concentration ===== -->
+<div class="grid-2" style="margin-bottom:16px;">
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:8px;">各步关键载量</div>
+    <div class="info-row"><span class="info-label">亲和层析</span><span class="info-value">52.1 g/L</span></div>
+    <div class="info-row"><span class="info-label">阴离子层析</span><span class="info-value">150 g/L</span></div>
+    <div class="info-row"><span class="info-label">阳离子层析</span><span class="info-value">63.6 g/L</span></div>
+    <div class="info-row"><span class="info-label">纳滤</span><span class="info-value">9000 g/m²</span></div>
+  </div>
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:8px;">浓缩因子估算</div>
+    <div style="font-size:11px;color:var(--text-secondary);line-height:1.6;">从收获液到最终原液的浓缩过程：</div>
+    <div style="font-size:16px;font-weight:700;color:var(--accent-blue);margin:4px 0;">~2.5-5x</div>
+    <div style="font-size:10px;color:var(--text-secondary);">细胞培养上清 ~10-20 g/L → 超滤后 ~50 g/L</div>
+  </div>
+</div>
+
+<!-- ===== Key QC Points ===== -->
+<div style="margin-bottom:16px;">
+  <div class="card" style="border-left: 3px solid var(--accent-yellow);">
+    <div style="font-size:13px;font-weight:600;color:var(--accent-yellow);margin-bottom:8px;">关键质量控制点</div>
+    <div class="grid-2" style="margin-bottom:0;">
+      <div>
+        <div class="info-row"><span class="info-label">亲和洗脱</span><span class="info-value">pH ≤4.0, AU ≤0.5</span></div>
+        <div class="info-row"><span class="info-label">低 pH 孵育</span><span class="info-value">pH 3.65-3.75, 60-120min</span></div>
+        <div class="info-row"><span class="info-label">中和后</span><span class="info-value">pH 6.70-7.10</span></div>
+      </div>
+      <div>
+        <div class="info-row"><span class="info-label">纳滤</span><span class="info-value">2.0 bar (1.8-2.2)</span></div>
+        <div class="info-row"><span class="info-label">超滤</span><span class="info-value">TMP 0.7 bar, DV 6-10</span></div>
+        <div class="info-row"><span class="info-label">终产品</span><span class="info-value">50 g/L ±10%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Storage Requirements ===== -->
+<div style="margin-bottom:16px;">
+  <div class="section-title"><span>中间产品与原液储存要求</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>中间产品/样品</th><th>贮存条件</th><th>最大暂存时间</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td>细胞收获液</td><td>室温</td><td>≤4h</td><td>速处理</td></tr>
+        <tr><td>细胞收获液</td><td>10-15℃</td><td>≤48h</td><td>冷藏延长时间</td></tr>
+        <tr><td>亲和层析收集液</td><td>室温</td><td>≤2h</td><td>洗脱后相对稳定</td></tr>
+        <tr><td>二次深层收集液</td><td>室温</td><td>≤2h</td><td>中和后</td></tr>
+        <tr><td>阴离子层析收集液（调样后）</td><td>室温</td><td>≤2h</td><td>已调至上样条件</td></tr>
+        <tr><td>阳离子层析收集液（调样后）</td><td>室温</td><td>≤8h</td><td>洗脱后需尽快处理</td></tr>
+        <tr><td>纳滤收集液</td><td>室温</td><td>≤8h</td><td>除病毒后</td></tr>
+        <tr><td>超滤收集液</td><td>室温</td><td>≤8h</td><td>浓缩换液后</td></tr>
+        <tr><td>分装后原液</td><td>≤-30℃</td><td>≥24 个月</td><td>终产品</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Equipment List ===== -->
+<div style="margin-bottom:16px;">
+  <div class="section-title"><span>主要生产设备清单</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>设备名称</th><th>型号</th><th>供应商</th><th>设备编号</th></tr></thead>
+      <tbody>
+        <tr><td>超净工作台</td><td>HVS-1600-U</td><td>苏静安泰</td><td>22016-02</td></tr>
+        <tr><td>二氧化碳摇床</td><td>ISF1-ZC</td><td>科耐</td><td>22016-03/04</td></tr>
+        <tr><td>Rocker 反应器</td><td>N/A</td><td>Thermo</td><td>22015-01</td></tr>
+        <tr><td>50L 一次性反应器</td><td>50L SUB</td><td>Thermo</td><td>22015-10</td></tr>
+        <tr><td>500L 反应器</td><td>500L SUB</td><td>Thermo</td><td>22015-09</td></tr>
+        <tr><td>2000L 反应器</td><td>2000L SUB</td><td>Thermo</td><td>22015-03/05/07</td></tr>
+        <tr><td>碟片式离心机</td><td>CSC 15-06-477</td><td>GEA</td><td>22027-01</td></tr>
+        <tr><td>800mm 全自动层析柱</td><td>EAC-Bio-800-700</td><td>利玛</td><td>22036-01</td></tr>
+        <tr><td>25mm 全自动层析系统</td><td>APPS Process DN25</td><td>利玛</td><td>22036-02</td></tr>
+        <tr><td>纳滤系统</td><td>VFS DN20</td><td>利玛</td><td>22048-07</td></tr>
+        <tr><td>500L 匀浆罐</td><td>HPHS-C-500L</td><td>利玛</td><td>22048-08</td></tr>
+        <tr><td>500L 超滤系统</td><td>AUFS DN50C WV500L</td><td>利玛</td><td>22058-01</td></tr>
+        <tr><td>原液分装系统</td><td>BSBA1131</td><td>乐纯</td><td>22058-03</td></tr>
+        <tr><td>层流罩</td><td>LUFH35-165132C</td><td>零界净化</td><td>22058-10</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Footer ===== -->
+<div class="footer">
+  9MW1911 原液 2000L 规模纯化工艺多维度分析看板 · 数据来源：工艺规程（试行版）20260429<br>
+  产品代码 DS00 | 项目号 9MW1911 | 版本 Rev. 1.0
+</div>
+
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('tab-' + name).classList.add('active');
+  // Find the button by onclick attribute matching the name
+  document.querySelectorAll('.tab-btn').forEach(function(b) {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + name + "'")) {
+      b.classList.add('active');
+    }
+  });
+}
+
+// Ensure first tab is active on load
+document.addEventListener('DOMContentLoaded', function() {
+  var firstTab = document.querySelector('.tab-btn.active');
+  if (firstTab) {
+    var match = firstTab.getAttribute('onclick').match(/'([^']+)'/);
+    if (match) showTab(match[1]);
+  }
+});
+</script>
+</body>
+</html>
